@@ -2,9 +2,9 @@ To the Editors of the Journal of Computational and Applied Mathematics
 
 Dear Editors,
 
-We submit “Mesh-to-Mesh Transfer Errors in BDF2 Flow Simulations” for consideration as an original research paper in the Journal of Computational and Applied Mathematics.
+We submit “Mesh-to-Mesh Transfer Errors in Flow Simulations with Second-Order Backward Differentiation Time Integration” for consideration in the ESCO 2026 special issue of the Journal of Computational and Applied Mathematics.
 
-The manuscript follows mesh-transfer errors from their introduction to their effect on wave propagation and aerodynamic loads. Static fields separate accuracy, boundedness and integral preservation. Controlled airfoil restarts then test a linearized BDF2 response: transferring only the older state changes the next-step lift even when the latest state matches the reference, with the measured response following the history weights.
+The manuscript follows mesh-transfer errors from their introduction to their effect on wave propagation and aerodynamic loads. Single-transfer tests on analytic fields separate accuracy, boundedness and integral preservation. Controlled airfoil restarts then test a linearized BDF2 response: transferring only the older state changes the next-step lift even when the latest state matches the reference, with the measured response following the history weights.
 
 The shock-tube tests connect mass changes at transfer to the ensuing flow evolution. For conservative control-volume transfer, the discrete mass budget attributes the mass rise to numerical influx through the open ends, while the final shock position remains close to the fixed-mesh result. Applying a global mass correction to first-order nearest-neighbor transfer leaves the profile smeared.
 
@@ -12,10 +12,11 @@ The airfoil tests connect an initial mesh disturbance to later pressure and load
 
 The manuscript relates the two BDF2 histories to the first-step response and explains how transfer changes, boundary exchange, and the spatial distribution of errors affect the ensuing flow. The tests provide complementary measures for assessing these effects.
 
-The numerical inputs used to compile the figures and tables are available in the versioned project repository [TODO(author): DOI of the archived release]. The manuscript is not under consideration elsewhere [TODO(author): confirm]. [TODO(author): suggested reviewers are entered in the submission system.]
+Data will be made available on request. The manuscript is not under consideration elsewhere. Suggested reviewers are entered in the submission system.
 
 Sincerely,
 
-[TODO(author): corresponding author name]
-[TODO(author): affiliation and postal address]
-[TODO(author): institutional e-mail]
+Alberto Guardone (corresponding author), on behalf of all authors
+Department of Aerospace Science and Technology, Politecnico di Milano
+Via La Masa 34, 20156 Milan, Italy
+alberto.guardone@polimi.it
