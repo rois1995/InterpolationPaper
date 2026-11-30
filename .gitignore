@@ -30,3 +30,8 @@ generated/.figures_stamp
 /data/
 /generated/**
 !/generated/reassessed_rans_integrals.csv
+
+# Kept locally, not published
+/submission/cover_letter.*
+/submission/graphical_abstract/
+/Comments.txt
