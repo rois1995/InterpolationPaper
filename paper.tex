@@ -110,13 +110,16 @@
 \let\WriteBookmarks\relax
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
-\shorttitle{Mesh-to-Mesh Transfer Errors in BDF2 Flow Simulations}
+\shorttitle{Mesh-to-Mesh Transfer Errors in Flow Simulations with BDF2 Time Integration}
 
-\title [mode = title]{Mesh-to-Mesh Transfer Errors in BDF2 Flow Simulations}
+\title [mode = title]{Mesh-to-Mesh Transfer Errors in Flow Simulations with Second-Order Backward Differentiation Time Integration}
 \input{submission/author_details.tex}
 
 \begin{abstract}
-A mesh change alters the fields from which an unsteady flow calculation resumes. We relate the accuracy, bounds, and conservation of transferred fields to the subsequent solution in vertex-centered finite-volume calculations. For the second-order backward differentiation formula (BDF2), we derive the weighted contribution of the two stored fields to the next state and to an aerodynamic load. Controlled airfoil restarts recover the predicted lift ratios when the same discrepancy is applied to different histories. A discrete mass balance separates transfer changes from flow evolution in a shock tube. For control-volume transfer, numerical influx through the open boundaries explains the mass increase, while the final shock position differs from the fixed-mesh result by $0.19$ of the original cell spacing. Repeated first-order nearest-neighbor transfer broadens the contact and shock. Global mass correction leaves these features comparably diffuse. Airfoil calculations show a delayed near-wall pressure response to a remote mesh change. In nominally steady viscous flow, all three tested methods produce similar load departures, including control-volume transfer that preserves the mean-flow integrals. The departures persist at smaller time steps and decrease on the refined mesh. These results connect transfer properties to the history, boundary fluxes, and spatial disturbances that govern the restarted flow.
+Mesh modifications implicitly alter the fields from which an unsteady flow calculation resumes. We relate the accuracy, bounds, and conservation of mesh-to-mesh transferred fields to the subsequent solution in vertex-centered finite-volume calculations. For the second-order backward differentiation formula (BDF2), we derive the weighted contribution of the two stored fields to the next state and to an aerodynamic load. %Controlled airfoil restarts recover the predicted lift ratios when the same discrepancy is applied to different histories. 
+We assess several interpolation and projection methods in single-transfer tests and select representative schemes for the flow calculations. Comparisons with fixed-mesh solutions measure the combined effects of field transfer and subsequent evolution on the modified mesh.
+In shock tube problems, a discrete mass balance separates transfer changes from flow evolution. 
+For control-volume transfer, numerical influx through the open boundaries balances the mass increase, while the final shock position differs from the fixed-mesh result by $0.19$ of the original cell spacing. Repeated first-order nearest-neighbor transfer broadens the contact and shock. Global mass correction leaves these features comparably diffuse. Airfoil calculations show a delayed near-wall pressure response to a remote mesh change. Controlled airfoil restarts recover the predicted lift ratios when the same discrepancy is applied to different histories. In nominally steady viscous flow, all three tested methods produce similar load departures, including control-volume transfer that preserves the mean-flow integrals. The departures persist at smaller time steps and decrease on the refined mesh. These results connect transfer properties to the history, boundary fluxes, and spatial disturbances that govern the restarted flow.
 \end{abstract}
 
 \begin{highlights}
@@ -146,8 +149,12 @@ On smooth fields, transfer accuracy describes how well the target values approxi
 Here, a \emph{remeshing event} is the replacement of the mesh and the transfer of the fields needed to resume time integration. It takes place between physical time steps. The second-order backward differentiation formula (BDF2) uses the latest field and the field from one step earlier. At an event we apply the transfer separately to the source values at each stored time. Both results live on the same replacement mesh and retain their original times. The older field can therefore affect the next step even when the latest field agrees with a target-mesh reference.
 
 We compare nearest-neighbor Taylor interpolation (NN), barycentric interpolation (BAR), continuous Galerkin projection (GP), and conservative control-volume transfer (CV) for a vertex-centered finite-volume discretization. Before limiting and other corrections, CV preserves the solver's control-volume sum and GP preserves the integral of its finite-element field. The analysis connects the two BDF2 history discrepancies to the first-step response and derives the propagation of mass changes under BDF2.
+We distinguish the properties of the underlying transfer operators from those of the complete procedure supplied to the flow solver. Limiting, boundary treatment, redistribution and positivity corrections can modify the conservation and approximation properties of the uncorrected operators.
+
+We specifically target discrepancies in the two transferred BDF2 histories and how they affect the restarted solution, and whether conservation at transfer is sufficient to control subsequent mass and aerodynamic-load departures. The study considers prescribed mesh replacements between physical time steps, with a stationary mesh during each step.
 
 The numerical tests follow that connection from transfer to flow evolution. Analytic fields isolate accuracy, bounds, and conservation at transfer. Controlled airfoil restarts test the predicted history weights for the next-step lift. A shock tube then compares wave shape and position and accounts for mass changes over repeated events. The final airfoil cases measure the time for a disturbance away from the body to affect near-wall pressure and the sensitivity of viscous loads to repeated remeshing. We prescribe the mesh changes on fixed two-dimensional domains and use fixed-mesh references to measure the combined effects of transfer and subsequent evolution on the changed meshes.
+
 
 \section{Transferring a solution between meshes}
 \label{sec:numerical-framework}
@@ -157,11 +164,13 @@ The four methods differ in how they compute values on the target mesh: NN and BA
 \subsection{Stored variables and reconstructed derivatives}
 \label{sec:derivative-reconstruction}
 
-The source mesh $A$ and the target mesh $B$ cover the same discretized domain $\Omega$ in $d$ space dimensions. A mesh $M$ has $n_M$ solver vertices; vertex $i$ has position $\boldsymbol x_i^M$ and a median-dual control volume $C_i^M$ of positive measure $w_i^M=|C_i^M|$. The solver state $U_M$ stacks $n_U$ transported variables per vertex. For one scalar component $\phi$, the vector $\phi_M=(\phi_{M,1},\ldots,\phi_{M,n_M})$ collects the vertex values, and the solver computes its integral as
+The source mesh $A$ and the target mesh $B$ cover the same discretized domain $\Omega$ in $d$ space dimensions. A mesh $M$ has $n_M$ solver vertices; vertex $i$ has position $\boldsymbol x_i^M$ and a median-dual control volume $C_i^M$ of positive measure $w_i^M=|C_i^M|$. The solver state $U_M$ stacks $n_U$ transported variables per vertex. 
+For one scalar component $\phi$, the vector $\phi_M=(\phi_{M,1},\ldots,\phi_{M,n_M})$ collects the vertex values, and the solver computes its integral as
 \begin{equation}
  Q_M(\phi_M)=\sum_{i=1}^{n_M}w_i^M\phi_{M,i}.
  \label{eq:fv-discrete-integral}
 \end{equation}
+The solver stores one state vector per vertex. Throughout this paper, the finite-volume integral is defined by the weighted nodal sum in Eq.~\eqref{eq:fv-discrete-integral}; it is this discrete quantity, rather than an independently reconstructed continuous integral, that we use to assess conservation.
 For the full state, $Q_M(U_M)$ denotes the vector of these integrals, one per transported component. The numerical tests measure the change of an integral across transfer by the signed relative change $e_Q(\phi_A,\phi_B)=[Q_B(\phi_B)-Q_A(\phi_A)]/Q_A(\phi_A)$, defined for a nonzero source integral.
 
 The mean-flow variables are density $\rho$, momentum density $\rho\boldsymbol u$, and total energy per unit volume $\rho E$, where $\boldsymbol u$ is the velocity, with Cartesian components $(u,v)$ in two dimensions, and $E$ is the total energy per unit mass. All transfer methods return values at the solver vertices.
@@ -394,6 +403,7 @@ A hat identifies the restarted run. Let $U_B^k$ be the field at $t^k$ from the r
  \label{eq:history-defects}
 \end{equation}
 At $k=n-1,n$, this difference includes the effects of the transfer and of computing the histories on different meshes. The static tests use an analytic reference to measure transfer error alone.
+The history discrepancy $\eps^k$ is not, in general, the error of the transfer operator alone: it also contains differences accumulated while the source and target reference histories evolved on different meshes. Transfer error is isolated only in tests with a common prescribed source field and an appropriate reference.
 
 \subsection{Response of the next time step to stored-state errors}
 \label{sec:state-response}
@@ -415,6 +425,7 @@ in the reference run and in the restarted run, respectively. Both residuals are 
 \label{eq:nonlinear-bdf2-response}
 \end{equation}
 The stored states appear only in the time-derivative term of Eq.~\eqref{eq:bdf2}, with coefficients $-2$ and $1/2$. They do not appear in $F_B$, which depends on the new state alone. The explicit history term in Eq.~\eqref{eq:nonlinear-bdf2-response} therefore depends on the weighted discrepancy $\eta^n$, and the difference of the two spatial residuals stays on the left-hand side. When both equations are solved exactly, $\mathfrak r_B^{n+1}=\widehat{\mathfrak r}_B^{n+1}=0$, and the history term $V_B\eta^n/\Delta t$ is balanced by the change in the new state and in its spatial residual.
+The coefficients 2 and $-1/2$ weight the history discrepancies in the BDF2 equation. The resulting new-state and load differences also depend on the target-mesh spatial operator, the nonlinear response and the accuracy of the implicit solve.
 
 \paragraph{Linear response.}
 Let $J_B=\partial_U F_B(U_B^{n+1},t^{n+1})$ be the spatial Jacobian at the reference new state, where $\partial_U$ denotes differentiation with respect to the state vector. Define the remainder $\mathcal N_B$ as the part of the spatial-residual difference that is not linear in $\eps^{n+1}$:
@@ -516,6 +527,7 @@ As $k\to\infty$ with $n$ fixed, the decaying term $3^{-(k-n)}$ vanishes. Hence
 If both stored masses differ from the reference by $\delta$, the mass difference stays equal to $\delta$ at every subsequent step. If only the older mass differs by $\delta$, so that $\delta^{n-1}=\delta$ and $\delta^n=0$, the difference tends to $-\delta/2$. Adding the two stored errors would predict the wrong result in either example.
 
 Equation~\eqref{eq:mass-long-run} describes the unforced evolution after one event. For repeated events, each separately measured transfer change enters the corresponding mass history at the time of remeshing. The shock-tube budget in Section~\ref{sec:results-local-conservation} uses the stepwise balance with those changes and with the measured flux and residual terms.
+When subsequent boundary-flux and residual differences vanish, the homogeneous BDF2 mass recurrence contains a constant mode and a transient mode with amplification factor $1/3$. An error in either stored mass can therefore contribute to a persistent mass offset, even after the transient history mode has decayed.
 
 \section{Numerical tests and results}
 \label{sec:methodology}
@@ -655,6 +667,7 @@ CV2 & 1.332 & -0.335 \\
 \end{table}
 
 Replacing only the older field ($n-1$) with the transferred steady field increases lift for every method. Replacing only the latest field ($n$) decreases lift. In Eq.~\eqref{eq:nonlinear-bdf2-response}, the same discrepancy carries weight $-1/2$ at $n-1$, $2$ at $n$, and $3/2$ when present at both times. The linear response therefore predicts ratios of $-1/3$ and $4/3$ for older-only and latest-only errors relative to the both-fields case. The independently computed first-step responses in Table~\ref{tab:naca-first-lift} recover these ratios closely. Even with an exact latest field, the older field affects the next-step lift. Each history therefore warrants its own transfer and accuracy check. In unsteady flow the two transfer errors generally differ, so the measured ratios for a common discrepancy need not carry over.
+The observed ratios validate the predicted leading-order weighting for the same prescribed discrepancy placed in different history states. In a genuinely unsteady calculation, the two transfer discrepancies need not be equal or proportional, and the corresponding load response cannot generally be inferred from these ratios alone.
 
 \subsection{Shock-tube wave profiles and mass balance}
 
@@ -860,13 +873,15 @@ Over the full Euler and coarse-mesh viscous records, the RMS coefficient departu
 \section{Conclusions}
 \label{sec:conclusions}
 
-We examined how mesh-to-mesh transfer of the two stored BDF2 states affects subsequent finite-volume flow calculations. Standard nearest-neighbor and barycentric interpolation impose no integral constraint. Before corrections, Galerkin projection preserves the finite-element integral, and control-volume transfer preserves the finite-volume sum. In the smooth-density test, CV2 preserved mass on both mesh families and converged at second order on structured quadrilaterals, with slower convergence on mixed meshes. At a prescribed density jump, limiting followed by bounded redistribution preserved both the density bounds and the total mass. These tests show that mesh geometry, bounds and conservation all matter when choosing a transfer.
+We examined how mesh-to-mesh transfer of the two states of a second-order backward differencing formula (BFD2) time integration, stored on two different meshes, affects subsequent finite-volume flow calculations. Standard nearest-neighbor and barycentric interpolation impose no integral constraint. Before corrections, Galerkin projection preserves the finite-element integral, and control-volume transfer preserves the finite-volume sum. In the smooth-density test, CV2 preserved mass on both mesh families and converged at second order on structured quadrilaterals, with slower convergence on mixed meshes. At a prescribed density jump, limiting followed by bounded redistribution preserved both the density bounds and the total mass. These tests show that mesh geometry, bounds and conservation all matter when choosing a transfer.
 
 Comparing the BDF2 equations on the target mesh shows how discrepancies in the two transferred states drive the next step. They enter with opposite signs and the latest state carries the larger weight. The flow equations determine the resulting state change, and the load sensitivity gives the first-step lift or drag response to small discrepancies. In steady flow over an airfoil, placing the same transferred field into either or both history states recovered the predicted lift ratios. Replacing the older field alone changed the lift even with the latest field held at the reference value. Summing the density equations also showed that an error confined to the older stored mass can leave a lasting mass difference even with equal boundary fluxes and exact solves. Both stored states therefore matter when restarting the flow.
 
 In the repeatedly remeshed shock tube, first-order nearest-neighbor transfer broadened the contact and shock. Global mass correction left this smearing largely unchanged. At nominal second order, limited NN2 gave a sharper shock than BAR2. Its position differed more from the fixed-mesh result, and its accumulated mass change due to transfer was also larger. The discrete mass balance traces mass changes through both histories and distinguishes transfer effects from boundary exchange and residual contributions. For CV2, the measured influx through the open boundaries closed the mass budget, with little change in shock width or position. Evaluating a transfer for flows with shocks thus requires both the mass budget and the spatial profile.
 
 The airfoil calculations show why the load response to remeshing must be followed beyond the first step. A single mesh change away from the wall in inviscid flow generated a delayed near-wall pressure response consistent with acoustic propagation. Under repeated remeshing in nominally steady viscous flow, lift and drag departures were comparable across NN2, GP2 and CV2, including the transfer that preserved the finite-volume integrals. Reducing the time step left a CV2 drag departure of similar amplitude. Refining the mesh with the same displacement rule reduced both load departures. For aerodynamic loads, the response of the wall flow provides a separate criterion from conservation at transfer.
+
+The present findings show that conservation at transfer, although essential to control global balances, is not sufficient to ensure the accuracy of the restarted flow or of its aerodynamic loads; the spatial distribution of transfer errors and their subsequent evolution must also be considered. 
 
 Future work will examine local conservative redistribution after limiting to reduce disturbances in uniform flow. Three-dimensional unsteady calculations, including fluid--structure interaction, would extend the analysis to the coupled response of flow and structure under repeated remeshing.
 
