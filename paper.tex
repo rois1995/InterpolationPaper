@@ -649,7 +649,7 @@ To estimate the propagation speed, we plot this crossing time against distance f
 \label{sec:rans-methodology}
 \label{sec:results-rans-new}
 
-The viscous test measures the lift and drag response to repeated remeshing of a nominally steady flow. We compare unlimited NN2, GP2 and CV2, then use time-step and mesh refinement to assess whether the load response persists. The stationary NACA~0012 has Mach number $0.1$, incidence $6^\circ$ and chord Reynolds number $Re_c=\rho_\infty U_\infty c/\mu_\infty=6\times10^6$. Turbulence is modeled with Spalart--Allmaras (SA)~\cite{SpalartAllmaras1994}.
+The viscous test measures the lift and drag response to repeated remeshing of a nominally steady flow. We compare unlimited NN2, GP2 and CV2, then use time-step and mesh refinement to assess whether the load response persists. The stationary NACA~0012 has Mach number $0.1$, incidence $6^\circ$ and chord Reynolds number $Re_c=\rho_\infty U_\infty c/\mu_\infty=6\times10^6$. Turbulence is modeled with Spalart--Allmaras (SA)~\cite{SpalartAllmaras1992}.
 
 The coarse mixed-element mesh has structured rows in the boundary layer and an unstructured outer region. It has 23,271 vertices and 36,537 elements. The first off-wall spacing is approximately $5\times10^{-6}c$ and the far-field boundary is at $100c$. Every ten physical steps we perturb interior vertices at wall distances from $0.01c$ to $20c$. The random displacement of vertex $i$ has magnitude at most $a_{i,\min}/4$, where $a_{i,\min}$ is its smallest incident corner-triangle altitude. We reduce the displacements where necessary so that each corner triangle retains at least 20\% of its original area. Both boundaries stay fixed.
 
@@ -711,14 +711,14 @@ Conservation at transfer, although essential to control global balances, is ther
 \section*{Data availability}
 The data supporting this study consist of a large number of solution and mesh files from the numerical simulations and are therefore not deposited in a public repository. They are available from the corresponding author on reasonable request.
 
-\section*{Funding}
-\FundingStatement
+% \section*{Funding}
+% \FundingStatement
 
-\section*{Contributor Roles Taxonomy (CRediT) authorship contribution statement}
-\AuthorContributionStatement
+% \section*{Contributor Roles Taxonomy (CRediT) authorship contribution statement}
+% \AuthorContributionStatement
 
-\section*{Declaration of competing interest}
-\CompetingInterestStatement
+% \section*{Declaration of competing interest}
+% \CompetingInterestStatement
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 \ManuscriptAssistanceStatement
